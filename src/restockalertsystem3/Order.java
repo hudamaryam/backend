@@ -7,10 +7,9 @@ public class Order {
     public enum OrderStatus {
         PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
     }
+   
     
-    private static int orderCounter = 1000; // Starting order ID
-    
-    private int orderId;
+    private int id;
     private Product product;
     private int quantityOrdered;
     private LocalDate orderDate;
@@ -21,7 +20,7 @@ public class Order {
     private String notes;
     
     public Order(Product product, int quantityOrdered, Supplier supplier) {
-        this.orderId = ++orderCounter;
+        this.id = id;
         this.product = product;
         this.quantityOrdered = quantityOrdered;
         this.supplier = supplier;
@@ -44,10 +43,11 @@ public class Order {
     }
     
     // Getters
-    public int getOrderId() {
-        return orderId;
+    public int getId() {
+        return id;
     }
-    
+   
+
     public Product getProduct() {
         return product;
     }
@@ -83,6 +83,10 @@ public class Order {
     // Setters
     public void setStatus(OrderStatus status) {
         this.status = status;
+    }
+    
+    public void setId(int id) {
+    this.id = id;
     }
     
     public void setExpectedDeliveryDate(LocalDate expectedDeliveryDate) {
@@ -157,15 +161,15 @@ public class Order {
     @Override
     public String toString() {
         return String.format("Order #%d - %s | Qty: %d | Status: %s | Delivery: %s | Supplier: %s | Cost: $%.2f",
-                           orderId, product.getName(), quantityOrdered, status, 
+                           getId(), product.getName(), quantityOrdered, status, 
                            getFormattedDeliveryDate(), supplier.getName(), totalCost);
     }
-    
+   
     public String getDetailedInfo() {
         StringBuilder info = new StringBuilder();
         info.append("ORDER DETAILS\n");
         info.append("=".repeat(40)).append("\n");
-        info.append("Order ID: ").append(orderId).append("\n");
+        info.append("Order ID: ").append(getId()).append("\n");
         info.append("Product: ").append(product.getName()).append("\n");
         info.append("Quantity: ").append(quantityOrdered).append("\n");
         info.append("Order Date: ").append(getFormattedOrderDate()).append("\n");

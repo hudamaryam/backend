@@ -28,14 +28,15 @@ public class ProductDAO {
         }
     }
     
+    // REPLACE getAllProducts() method completely
     public List<Product> getAllProducts() {
         List<Product> products = new ArrayList<>();
         String sql = "SELECT * FROM products ORDER BY name";
-        
+    
         try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(sql)) {
+        
             while (rs.next()) {
                 Product product = new Product(
                     rs.getString("name"),
@@ -44,40 +45,39 @@ public class ProductDAO {
                     rs.getDouble("price"),
                     rs.getString("category")
                 );
-                
-                // Set sold count manually since constructor doesn't support it
-                int soldCount = rs.getInt("sold_count");
-                for (int i = 0; i < soldCount; i++) {
-                    product.sellProduct(0); // This is a workaround
-                }
-                // Better approach: modify Product to have setSoldCount method
-                
+            
+                // CORRECT WAY to set loaded data (since we added the setId method)
+                product.setId(rs.getInt("id")); 
+                product.setSoldCount(rs.getInt("sold_count")); // CORRECT WAY to set sold count
+            
                 products.add(product);
             }
-            
+        
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        
+    
         return products;
     }
     
+        // REPLACE updateProduct() method completely
+        // Now updates based on the reliable database ID
     public boolean updateProduct(Product product) {
-        String sql = "UPDATE products SET quantity = ?, min_threshold = ?, price = ?, sold_count = ?, category = ? WHERE name = ?";
-        
+        String sql = "UPDATE products SET quantity = ?, min_threshold = ?, price = ?, sold_count = ?, category = ? WHERE id = ?";
+    
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+        
             pstmt.setInt(1, product.getQuantity());
             pstmt.setInt(2, product.getMinThreshold());
             pstmt.setDouble(3, product.getPrice());
             pstmt.setInt(4, product.getSoldCount());
             pstmt.setString(5, product.getCategory());
-            pstmt.setString(6, product.getName());
-            
+            pstmt.setInt(6, product.getId()); // Use the database ID
+        
             int rowsAffected = pstmt.executeUpdate();
             return rowsAffected > 0;
-            
+        
         } catch (SQLException e) {
             e.printStackTrace();
             return false;

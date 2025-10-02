@@ -1,6 +1,7 @@
 package restockalertsystem3;
 
 public class Product {
+    private int id;
     private String name;
     private int quantity;
     private int minThreshold;
@@ -48,7 +49,17 @@ public class Product {
         return category;
     }
     
+    public int getId() {
+    return id;
+    }
+
+
+    
     // Setters
+    
+    public void setId(int id) {
+        this.id = id;
+    }
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }

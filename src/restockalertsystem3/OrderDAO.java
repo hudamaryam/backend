@@ -23,13 +23,21 @@ public class OrderDAO {
             pstmt.setString(8, order.getNotes());
             
             int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;
-            
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            if (rowsAffected > 0) {
+            // CRITICAL: Retrieve the database-generated ID and set it on the Java object
+            ResultSet rs = pstmt.getGeneratedKeys();
+            if (rs.next()) {
+                order.setId(rs.getInt(1));
+            }
+            return true;
         }
+        return false;
+        
+    } catch (SQLException e) {
+        e.printStackTrace();
+        return false;
     }
+}
     
     public List<Order> getAllOrders() {
         List<Order> orders = new ArrayList<>();

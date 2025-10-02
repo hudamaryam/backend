@@ -73,11 +73,15 @@ public class SupplierDAO {
                     rs.getString("email"),
                     rs.getString("address")
                 );
-                
+                int supplierId = rs.getInt("id");
+                supplier.setId(supplierId);
                 supplier.setActive(rs.getBoolean("is_active"));
                 
+                supplier.setTotalOrdersPlaced(rs.getInt("total_orders"));
+                supplier.setOrdersDeliveredOnTime(rs.getInt("orders_on_time"));
+                
                 // Load specialties
-                int supplierId = rs.getInt("id");
+                int id = rs.getInt("id");
                 List<String> specialties = getSupplierSpecialties(supplierId);
                 for (String specialty : specialties) {
                     supplier.addSpecialty(specialty);
@@ -115,7 +119,7 @@ public class SupplierDAO {
     }
     
     public boolean updateSupplier(Supplier supplier) {
-        String sql = "UPDATE suppliers SET phone = ?, email = ?, address = ?, reliability_rating = ?, is_active = ?, total_orders = ?, orders_on_time = ? WHERE name = ?";
+        String sql = "UPDATE suppliers SET phone = ?, email = ?, address = ?, reliability_rating = ?, is_active = ?, total_orders = ?, orders_on_time = ? WHERE id = ?";
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -127,7 +131,7 @@ public class SupplierDAO {
             pstmt.setBoolean(5, supplier.isActive());
             pstmt.setInt(6, supplier.getTotalOrdersPlaced());
             pstmt.setInt(7, supplier.getOrdersDeliveredOnTime());
-            pstmt.setString(8, supplier.getName());
+            pstmt.setInt(8, supplier.getId());
             
             int rowsAffected = pstmt.executeUpdate();
             return rowsAffected > 0;

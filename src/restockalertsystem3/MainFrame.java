@@ -666,7 +666,7 @@ public class MainFrame extends JFrame {
         int result = JOptionPane.showConfirmDialog(this, panel, "Add New Product", JOptionPane.OK_CANCEL_OPTION);
         
         if (result == JOptionPane.OK_OPTION) {
-            
+            try{
                 String name = nameField.getText().trim();
                 String category = (String) categoryCombo.getSelectedItem();
                 int qty = Integer.parseInt(qtyField.getText().trim());
@@ -680,12 +680,16 @@ public class MainFrame extends JFrame {
                 Product product = new Product(name, qty, threshold, price, category);
                 ProductDAO productDAO = new ProductDAO();
                 if (productDAO.addProduct(product)) {
+                    products = (ArrayList<Product>) productDAO.getAllProducts(); 
+            
                 products.add(product);
                 updateDisplay();
                         JOptionPane.showMessageDialog(this, "Product added successfully!");
                 } else {
                         JOptionPane.showMessageDialog(this, "Error adding product to database!");
                 }
+            }catch (Exception ex) {
+             JOptionPane.showMessageDialog(this, "Input Error: " + ex.getMessage());
         }
     }
     
@@ -724,6 +728,7 @@ public class MainFrame extends JFrame {
                 product.sellProduct(sellQty);
                 ProductDAO productDAO = new ProductDAO();
                 productDAO.updateProduct(product);
+                products = (ArrayList<Product>) productDAO.getAllProducts();
                 updateDisplay();
                 
                 double revenue = sellQty * product.getPrice();
@@ -770,6 +775,9 @@ public class MainFrame extends JFrame {
                 }
                 
                 product.restockProduct(restockQty);
+                ProductDAO productDAO = new ProductDAO();
+                productDAO.updateProduct(product);
+                products = (ArrayList<Product>) productDAO.getAllProducts();
                 updateDisplay();
                 
                 JOptionPane.showMessageDialog(this, 
@@ -864,14 +872,19 @@ public class MainFrame extends JFrame {
                     .findFirst().orElse(null);
                 
                 if (selectedProduct != null && selectedSupplier != null) {
-                    Order order = new Order(selectedProduct, quantity, selectedSupplier);
-                    orders.add(order);
+                    Order order = new Order(selectedProduct, quantity, selectedSupplier);              
                     selectedSupplier.recordOrder();
+                    OrderDAO orderDAO = new OrderDAO();
+                    SupplierDAO supplierDAO = new SupplierDAO();
+                    orderDAO.addOrder(order);
+                    supplierDAO.updateSupplier(selectedSupplier);
+                    orders = (ArrayList<Order>) orderDAO.getAllOrders();
+                    suppliers = (ArrayList<Supplier>) supplierDAO.getAllSuppliers();
                     updateDisplay();
                     
                     JOptionPane.showMessageDialog(this, 
                         String.format("Order created successfully!\nOrder ID: %d\nTotal Cost: $%.2f", 
-                        order.getOrderId(), order.getTotalCost()));
+                        order.getId(), order.getTotalCost()));
                 }
                 
             } catch (Exception ex) {
@@ -890,8 +903,11 @@ public class MainFrame extends JFrame {
         Order order = orders.get(selectedRow);
         if (order.getStatus() == Order.OrderStatus.PENDING) {
             order.confirmOrder();
+            OrderDAO orderDAO = new OrderDAO();
+            orderDAO.updateOrderStatus(order.getId(), order.getStatus());
+            orders = (ArrayList<Order>) orderDAO.getAllOrders();
             updateDisplay();
-            JOptionPane.showMessageDialog(this, "Order #" + order.getOrderId() + " has been confirmed!");
+            JOptionPane.showMessageDialog(this, "Order #" + order.getId() + " has been confirmed!");
         } else {
             JOptionPane.showMessageDialog(this, "Only pending orders can be confirmed.");
         }
@@ -903,14 +919,17 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "Please select an order from the table!");
             return;
         }
-        
-        Order order = orders.get(selectedRow);
+       
+        Order order = orderTableModel.orders.get(orderTable.convertRowIndexToModel(selectedRow));
         int result = JOptionPane.showConfirmDialog(this, 
-            "Are you sure you want to cancel Order #" + order.getOrderId() + "?",
+            "Are you sure you want to cancel Order #" + order.getId() + "?",
             "Confirm Cancellation", JOptionPane.YES_NO_OPTION);
         
         if (result == JOptionPane.YES_OPTION) {
             order.cancelOrder();
+            OrderDAO orderDAO = new OrderDAO();
+            orderDAO.updateOrderStatus(order.getId(), order.getStatus());
+            orders = (ArrayList<Order>) orderDAO.getAllOrders();
             updateDisplay();
             JOptionPane.showMessageDialog(this, "Order #" + order.getOrderId() + " has been cancelled!");
         }
@@ -923,14 +942,25 @@ public class MainFrame extends JFrame {
             return;
         }
         
-        Order order = orders.get(selectedRow);
+        Order order = orderTableModel.orders.get(orderTable.convertRowIndexToModel(selectedRow));
         if (order.getStatus() == Order.OrderStatus.SHIPPED) {
+            Product productToRestock = order.getProduct();
+            Supplier supplierToUpdate = order.getSupplier();
             order.deliverOrder();
-            order.getSupplier().recordOnTimeDelivery();
+            supplierToUpdate.recordOnTimeDelivery();
+            OrderDAO orderDAO = new OrderDAO();
+            ProductDAO productDAO = new ProductDAO();
+            SupplierDAO supplierDAO = new SupplierDAO();
+            orderDAO.updateOrderStatus(order.getId(), order.getStatus());
+            productDAO.updateProduct(productToRestock);
+            supplierDAO.updateSupplier(supplierToUpdate);
+            orders = (ArrayList<Order>) orderDAO.getAllOrders();
+            products = (ArrayList<Product>) productDAO.getAllProducts();
+            suppliers = (ArrayList<Supplier>) supplierDAO.getAllSuppliers();
             updateDisplay();
             JOptionPane.showMessageDialog(this, 
                 String.format("Order #%d delivered successfully!\n%s restocked with %d units.", 
-                order.getOrderId(), order.getProduct().getName(), order.getQuantityOrdered()));
+                order.getId(), order.getProduct().getName(), order.getQuantityOrdered()));
         } else {
             JOptionPane.showMessageDialog(this, "Only shipped orders can be marked as delivered.");
         }
@@ -967,16 +997,21 @@ public class MainFrame extends JFrame {
                 }
                 
                 Supplier supplier = new Supplier(name, phone, email, address);
-                suppliers.add(supplier);
+                SupplierDAO supplierDAO = new SupplierDAO();
+                if (supplierDAO.addSupplier(supplier)) {
+                suppliers = (ArrayList<Supplier>) supplierDAO.getAllSuppliers();
                 updateDisplay();
                 
                 JOptionPane.showMessageDialog(this, "Supplier added successfully!");
-                
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Input Error", JOptionPane.ERROR_MESSAGE);
+             } else {
+                 JOptionPane.showMessageDialog(this, "Error adding supplier to database!");
             }
+            
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Input Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+}   
     
     private void editSupplier() {
         JOptionPane.showMessageDialog(this, "Edit Supplier functionality - Coming Soon!");
@@ -1250,7 +1285,7 @@ public class MainFrame extends JFrame {
             Order order = orders.get(rowIndex);
             
             switch (columnIndex) {
-                case 0: return order.getOrderId();
+                case 0: return order.getId();
                 case 1: return order.getProduct().getName();
                 case 2: return order.getQuantityOrdered();
                 case 3: return order.getSupplier().getName();

@@ -4,9 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Supplier {
-    private static int supplierIdCounter = 1;
     
-    private int supplierId;
+    private int id;
     private String name;
     private String contactInfo;
     private String email;
@@ -19,7 +18,6 @@ public class Supplier {
     private int ordersDeliveredOnTime;
     
     public Supplier(String name, String contactInfo) {
-        this.supplierId = supplierIdCounter++;
         this.name = name;
         this.contactInfo = contactInfo;
         this.email = "";
@@ -41,10 +39,10 @@ public class Supplier {
     }
     
     // Getters
-    public int getSupplierId() {
-        return supplierId;
+    public int getId() {
+        return id;
     }
-    
+  
     public String getName() {
         return name;
     }
@@ -90,6 +88,9 @@ public class Supplier {
         this.name = name;
     }
     
+     public void setId(int id) {
+    this.id = id;
+    }
     public void setContactInfo(String contactInfo) {
         this.contactInfo = contactInfo;
     }
@@ -124,6 +125,14 @@ public class Supplier {
             contact.append(email);
         }
         this.contactInfo = contact.toString();
+    }
+    public void setTotalOrdersPlaced(int totalOrdersPlaced) {
+    this.totalOrdersPlaced = totalOrdersPlaced;
+}
+
+    public void setOrdersDeliveredOnTime(int ordersDeliveredOnTime) {
+    this.ordersDeliveredOnTime = ordersDeliveredOnTime;
+    updateReliabilityRating(); // Call this to fix rating on load
     }
     
     // Business Logic Methods
@@ -194,7 +203,7 @@ public class Supplier {
         StringBuilder info = new StringBuilder();
         info.append("SUPPLIER DETAILS\n");
         info.append("=".repeat(40)).append("\n");
-        info.append("ID: ").append(supplierId).append("\n");
+        info.append("ID: ").append(id).append("\n");
         info.append("Name: ").append(name).append("\n");
         info.append("Phone: ").append(phone.isEmpty() ? "N/A" : phone).append("\n");
         info.append("Email: ").append(email.isEmpty() ? "N/A" : email).append("\n");
@@ -218,11 +227,11 @@ public class Supplier {
         if (obj == null || getClass() != obj.getClass()) return false;
         
         Supplier supplier = (Supplier) obj;
-        return supplierId == supplier.supplierId;
+        return id == supplier.id;
     }
     
     @Override
     public int hashCode() {
-        return Integer.hashCode(supplierId);
+        return Integer.hashCode(id);
     }
 }
